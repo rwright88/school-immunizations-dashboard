@@ -1,0 +1,10 @@
+.venv
+.DS_Store
+src
+.python-version
+csv_to_json.py
+data.json
+pyproject.toml
+README.md
+school-coverage*
+uv.lock

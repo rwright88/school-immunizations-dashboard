@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="View school immunization statistics by county, school, and grade level."
+    />
+    <title>Pennsylvania school immunization rates dashboard</title>
+    <link rel="stylesheet" href="styles.css?v=c85e79a4" />
+    <script src="script.js?v=26764d50" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header>
+        <p class="eyebrow">2025–2026 school year</p>
+        <h1>Pennsylvania school immunization rates dashboard</h1>
+        <button
+          type="button"
+          id="show-notes"
+          aria-haspopup="dialog"
+          aria-controls="notes"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 11v5M12 7.5v.1" />
+          </svg>
+          Notes &amp; methodology
+        </button>
+      </header>
+
+      <section class="filters" aria-labelledby="filters-title">
+        <h2 id="filters-title">Choose a county, school, and grade level</h2>
+
+        <div class="filter-grid">
+          <label>
+            <span>County</span>
+            <select id="county-select">
+              <option value="">Select a county</option>
+            </select>
+          </label>
+
+          <div>
+            <label id="school-label" for="school-select">School</label>
+            <div class="school-picker">
+              <input
+                id="school-select"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="school-options"
+                placeholder="Select a county first"
+                autocomplete="off"
+                spellcheck="false"
+                disabled
+              />
+              <button id="clear-school" type="button" aria-label="Clear school" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+              <div class="school-popup" hidden>
+                <ul id="school-options" role="listbox" aria-labelledby="school-label"></ul>
+                <p id="no-schools" hidden>No matching schools found</p>
+              </div>
+              <span class="visually-hidden" role="status" id="school-count"></span>
+            </div>
+          </div>
+
+          <label>
+            <span>Grade level</span>
+            <select id="grade-select" disabled>
+              <option value="">Select a school first</option>
+            </select>
+          </label>
+        </div>
+
+        <p id="status" class="status" role="status" aria-live="polite">
+          Loading data…
+        </p>
+      </section>
+
+      <section id="results" class="results" aria-live="polite" hidden>
+        <div class="results-heading">
+          <div>
+            <p id="result-location" class="eyebrow"></p>
+            <h2 id="result-title"></h2>
+          </div>
+          <div class="enrollment">
+            <span>Students enrolled</span>
+            <strong id="enrollment-value"></strong>
+          </div>
+        </div>
+
+        <div id="low-enrollment" hidden>
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M12 11v5M12 7.5v.1" />
+            </svg>
+            Immunization statistics unavailable
+          </h3>
+          <p>
+            Immunization and exemption percentages are not displayed because
+            fewer than 20 students are enrolled in this grade level.
+          </p>
+        </div>
+
+        <div id="statistics">
+          <div class="stat-section">
+            <h3>Immunization coverage</h3>
+            <dl id="coverage-stats" class="stat-grid"></dl>
+            <details class="vaccine-definitions">
+              <summary>Vaccine definitions</summary>
+              <dl>
+                <dt>DTaP</dt>
+                <dd>Diphtheria, Tetanus, acellular Pertussis (whooping cough)</dd>
+                <dt>MMR</dt>
+                <dd>Measles, Mumps, Rubella</dd>
+                <dt>Varicella</dt>
+                <dd>Chickenpox</dd>
+                <dt>Tdap</dt>
+                <dd>Tetanus, Diphtheria, acellular Pertussis (whooping cough)</dd>
+                <dt>MCV4</dt>
+                <dd>Meningococcal conjugate vaccine (MenACWY or MenABCWY)</dd>
+              </dl>
+            </details>
+          </div>
+
+          <div class="stat-section">
+            <h3>Exemptions and enrollment status</h3>
+            <dl id="status-stats" class="stat-grid"></dl>
+          </div>
+
+          <p class="note">
+            &quot;N/A&quot; means the vaccine does not apply to the selected grade level.
+          </p>
+        </div>
+
+        <p class="note">
+          <strong>Source:</strong> School Immunization Law Report
+        </p>
+      </section>
+    </main>
+
+    <dialog id="notes" aria-labelledby="notes-title" closedby="any">
+      <div class="notes-heading">
+        <h2 id="notes-title">Notes &amp; methodology</h2>
+        <form method="dialog">
+          <button aria-label="Close notes" autofocus>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <div class="notes-body">
+        <p>
+          TODO
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>
