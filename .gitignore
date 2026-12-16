@@ -1,10 +1,11 @@
-.venv
 .DS_Store
-src
 .python-version
+.venv
 csv_to_json.py
 data.json
+estimate_comparisons.py
 pyproject.toml
 README.md
 school-coverage*
+src
 uv.lock

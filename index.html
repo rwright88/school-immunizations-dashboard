@@ -8,8 +8,8 @@
       content="View school immunization statistics by county, school, and grade level."
     />
     <title>Pennsylvania school immunization rates dashboard</title>
-    <link rel="stylesheet" href="styles.css?v=c85e79a4" />
-    <script src="script.js?v=26764d50" defer></script>
+    <link rel="stylesheet" href="styles.css?v=09e31ec7" />
+    <script src="script.js?v=a5654961" defer></script>
   </head>
   <body>
     <main class="page-shell">
@@ -116,8 +116,10 @@
 
         <div id="statistics">
           <div class="stat-section">
-            <h3>Immunization coverage</h3>
-            <dl id="coverage-stats" class="stat-grid"></dl>
+            <h3 id="coverage-title">Immunization coverage</h3>
+            <div class="table-scroll" role="region" aria-labelledby="coverage-title">
+              <table id="coverage-stats" class="stat-table" aria-labelledby="coverage-title"></table>
+            </div>
             <details class="vaccine-definitions">
               <summary>Vaccine definitions</summary>
               <dl>
@@ -136,8 +138,10 @@
           </div>
 
           <div class="stat-section">
-            <h3>Exemptions and enrollment status</h3>
-            <dl id="status-stats" class="stat-grid"></dl>
+            <h3 id="status-title">Exemptions and enrollment status</h3>
+            <div class="table-scroll" role="region" aria-labelledby="status-title">
+              <table id="status-stats" class="stat-table" aria-labelledby="status-title"></table>
+            </div>
           </div>
 
           <p class="note">
