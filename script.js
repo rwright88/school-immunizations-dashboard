@@ -53,7 +53,7 @@ const percentFormatter = new Intl.NumberFormat("en-US", {
 });
 
 let records = [];
-let comparisons;
+let totals = [];
 let schools = [];
 let selectedSchool = "";
 let activeIndex = -1;
@@ -84,14 +84,18 @@ function addHeader(row, label, scope) {
   row.append(header);
 }
 
+function findTotal(county, grade) {
+  return totals.find((row) => row.County === county && row.Grade === grade);
+}
+
 function renderStats(tableId, measure, fields, record) {
   const table = document.querySelector(tableId);
   table.replaceChildren();
 
   const columns = [
     ["School", record],
-    ["County", comparisons?.counties?.[record.County]?.[record.Grade]],
-    ["PA", comparisons?.state?.[record.Grade]],
+    ["County", findTotal(record.County, record.Grade)],
+    ["PA", findTotal("Pennsylvania", record.Grade)],
   ].filter(([, rates]) => rates);
 
   const headings = table.createTHead().insertRow();
@@ -391,19 +395,19 @@ async function loadData() {
   }
 }
 
-async function loadComparisons() {
+async function loadTotals() {
   try {
-    comparisons = await loadJson("comparisons.json");
+    totals = await loadJson("totals.json");
   } catch (error) {
-    console.warn("Comparisons unavailable.", error);
+    console.warn("County and state totals unavailable.", error);
     return;
   }
 
-  // The selection may have changed while the comparison file was loading.
+  // The selection may have changed while the totals were loading.
   if (results.hidden || document.querySelector("#statistics").hidden) return;
   const record = selectedRecord();
   if (record) renderTables(record);
 }
 
 loadData();
-loadComparisons();
+loadTotals();
