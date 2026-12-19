@@ -15,6 +15,15 @@ document.querySelector("#show-notes").addEventListener("click", () => {
   notes.scrollTop = 0;
 });
 
+// Only add a keyboard stop when the table needs horizontal scrolling.
+document.querySelectorAll(".table-scroll").forEach((region) => {
+  const observer = new ResizeObserver(() => {
+    region.tabIndex = region.scrollWidth > region.clientWidth ? 0 : -1;
+  });
+  observer.observe(region);
+  observer.observe(region.querySelector("table"));
+});
+
 const coverageFields = [
   ["DTaP_Percent", "DTaP"],
   ["Polio_Percent", "Polio"],
@@ -39,11 +48,12 @@ const enrollmentFields = [
 
 const percentFormatter = new Intl.NumberFormat("en-US", {
   style: "percent",
-  minimumFractionDigits: 0,
+  minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 });
 
 let records = [];
+let totals = [];
 let schools = [];
 let selectedSchool = "";
 let activeIndex = -1;
@@ -67,28 +77,51 @@ function resetResults(message) {
   statusMessage.textContent = message;
 }
 
-function renderStats(containerId, fields, record) {
-  const container = document.querySelector(containerId);
-  container.replaceChildren();
+function addHeader(row, label, scope) {
+  const header = document.createElement("th");
+  header.scope = scope;
+  header.textContent = label;
+  row.append(header);
+}
 
-  fields.forEach(([key, label]) => {
-    const card = document.createElement("div");
-    card.className = "stat-card";
+function findTotal(county, grade) {
+  return totals.find((row) => row.County === county && row.Grade === grade);
+}
 
-    const term = document.createElement("dt");
-    term.textContent = label;
+function renderStats(tableId, measure, fields, record) {
+  const table = document.querySelector(tableId);
+  table.replaceChildren();
 
-    const value = document.createElement("dd");
-    if (record[key] === null || record[key] === undefined) {
-      value.textContent = "N/A";
-      value.className = "missing";
-    } else {
-      value.textContent = percentFormatter.format(record[key]);
+  const columns = [
+    ["School", record],
+    ["County", findTotal(record.County, record.Grade)],
+    ["PA", findTotal("Pennsylvania", record.Grade)],
+  ].filter(([, rates]) => rates);
+
+  const headings = table.createTHead().insertRow();
+  addHeader(headings, measure, "col");
+  for (const [area] of columns) addHeader(headings, area, "col");
+
+  const body = table.createTBody();
+  for (const [key, label] of fields) {
+    const row = body.insertRow();
+    addHeader(row, label, "row");
+    for (const [, rates] of columns) {
+      const cell = row.insertCell();
+      const rate = rates[key];
+      if (!Number.isFinite(rate)) {
+        cell.textContent = record[key] == null ? "N/A" : "—";
+        cell.className = "missing";
+      } else {
+        cell.textContent = percentFormatter.format(rate);
+      }
     }
+  }
+}
 
-    card.append(term, value);
-    container.append(card);
-  });
+function renderTables(record) {
+  renderStats("#coverage-stats", "Vaccine", coverageFields, record);
+  renderStats("#status-stats", "Measure", enrollmentFields, record);
 }
 
 function showRecord(record, message = "Results updated.") {
@@ -102,10 +135,7 @@ function showRecord(record, message = "Results updated.") {
   const lowEnrollment = enrollment < 20;
   document.querySelector("#low-enrollment").hidden = !lowEnrollment;
   document.querySelector("#statistics").hidden = lowEnrollment;
-  if (!lowEnrollment) {
-    renderStats("#coverage-stats", coverageFields, record);
-    renderStats("#status-stats", enrollmentFields, record);
-  }
+  if (!lowEnrollment) renderTables(record);
 
   statusMessage.textContent = message;
   results.hidden = false;
@@ -177,7 +207,7 @@ function showSchools() {
   schoolPopup.hidden = false;
   schoolInput.setAttribute("aria-expanded", "true");
   positionSchoolPopup();
-  schoolPopup.scrollTop = 0;
+  schoolOptions.scrollTop = 0;
   highlightSchool(matches.indexOf(selectedSchool));
   const noun = matches.length === 1 ? "school" : "schools";
   schoolCount.textContent = matches.length
@@ -317,19 +347,22 @@ function chooseSchool(name) {
   resetResults("Now select a grade level.");
 }
 
+function selectedRecord() {
+  return records.find(
+    (item) =>
+      item.County === countySelect.value &&
+      item.School === selectedSchool &&
+      item.Grade === gradeSelect.value,
+  );
+}
+
 gradeSelect.addEventListener("change", () => {
   if (!gradeSelect.value) {
     resetResults("Choose a grade level to view statistics.");
     return;
   }
 
-  const record = records.find(
-    (item) =>
-      item.County === countySelect.value &&
-      item.School === selectedSchool &&
-      item.Grade === gradeSelect.value,
-  );
-
+  const record = selectedRecord();
   if (record) {
     showRecord(record);
   } else {
@@ -337,14 +370,17 @@ gradeSelect.addEventListener("change", () => {
   }
 });
 
+async function loadJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) {
+    throw new Error(`${path} request failed with status ${response.status}`);
+  }
+  return response.json();
+}
+
 async function loadData() {
   try {
-    const response = await fetch("data.json");
-    if (!response.ok) {
-      throw new Error(`Data request failed with status ${response.status}`);
-    }
-
-    records = await response.json();
+    records = await loadJson("data.json");
     setOptions(
       countySelect,
       uniqueSorted(records.map((record) => record.County)),
@@ -359,4 +395,19 @@ async function loadData() {
   }
 }
 
+async function loadTotals() {
+  try {
+    totals = await loadJson("totals.json");
+  } catch (error) {
+    console.warn("County and state totals unavailable.", error);
+    return;
+  }
+
+  // The selection may have changed while the totals were loading.
+  if (results.hidden || document.querySelector("#statistics").hidden) return;
+  const record = selectedRecord();
+  if (record) renderTables(record);
+}
+
 loadData();
+loadTotals();
