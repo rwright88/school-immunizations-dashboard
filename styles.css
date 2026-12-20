@@ -27,7 +27,36 @@ body {
 
 header {
   max-width: 760px;
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #cbdff5;
+}
+
+.view-tabs button {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0.625rem 0.25rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #435d7a;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.view-tabs button:hover,
+.view-tabs button[aria-selected="true"] {
+  color: #155bb7;
+}
+
+.view-tabs button[aria-selected="true"] {
+  border-bottom-color: currentColor;
 }
 
 h1,
@@ -170,6 +199,144 @@ html:has(#notes[open]) {
 
 .filters {
   padding: 1.5rem;
+}
+
+.map-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@container (width < 42rem) {
+  .map-filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width < 21rem) {
+  .map-filters {
+    padding-inline: 12px;
+  }
+}
+
+.map-graphic {
+  position: relative;
+  max-width: 768px;
+  margin-inline: auto;
+}
+
+#county-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#county-map [data-county] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#county-map [data-county]:focus-visible {
+  outline: 2px dashed #102b50;
+  outline-offset: 2px;
+}
+
+.county-outline {
+  fill: none;
+  stroke: #071f41;
+  stroke-width: 2.5px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+#county-tooltip {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  width: min(16rem, 100%);
+  padding: 0.875rem 1rem;
+  border: 1px solid #cbdff5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(16, 43, 80, 0.2);
+}
+
+#county-tooltip dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.375rem 0.75rem;
+  margin: 0.625rem 0 0;
+  color: #435d7a;
+  font-size: 0.875rem;
+}
+
+#county-tooltip dd {
+  margin: 0;
+  color: #102b50;
+  font-weight: 650;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#tooltip-rate {
+  color: #155bb7;
+}
+
+.map-help {
+  text-align: center;
+  line-height: 1.5;
+}
+
+#map-legend {
+  display: flex;
+  gap: 3px;
+  max-width: 42rem;
+  margin: 1.5rem auto 0;
+  padding: 0;
+  list-style: none;
+  color: #24476f;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+#map-legend:empty {
+  display: none;
+}
+
+#map-legend li {
+  flex: 1;
+}
+
+#map-legend li::before {
+  content: "";
+  display: block;
+  height: 0.875rem;
+  margin-bottom: 0.5rem;
+  border-radius: 3px;
+  background: var(--color);
+}
+
+@container (width < 38rem) {
+  #map-legend {
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    justify-content: center;
+  }
+
+  #map-legend li {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  #map-legend li::before {
+    width: 0.875rem;
+    margin-bottom: 0;
+  }
 }
 
 .filter-grid {
@@ -598,5 +765,51 @@ select:disabled,
   .filters,
   .results {
     padding: 1rem 12px;
+  }
+}
+
+@media (forced-colors: active) {
+  /* Keep the colors that encode data in sync with the legend. */
+  #county-map [data-county],
+  #map-legend li::before {
+    forced-color-adjust: none;
+  }
+
+  #map-legend li::before {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .view-tabs button[aria-selected="false"] {
+    border-bottom-style: none;
+    padding-bottom: calc(0.625rem + 3px);
+  }
+
+  select {
+    appearance: auto;
+    background-image: none;
+    padding-right: 0.5rem;
+  }
+
+  /* The school picker is a text input, so it needs its own arrow. */
+  .school-picker:has(#school-select:placeholder-shown)::after {
+    content: "";
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border: solid ButtonText;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-75%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  #school-options li:hover,
+  #school-options li[aria-selected="true"] {
+    /* Keep the browser's text backdrop from covering the system highlight. */
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }
