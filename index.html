@@ -3,18 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
     <meta
       name="description"
       content="View school immunization statistics by county, school, and grade level."
     />
     <title>Pennsylvania school immunization rates dashboard</title>
-    <link rel="stylesheet" href="styles.css?v=09e31ec7" />
-    <script src="script.js?v=00cf9db8" defer></script>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css?v=a57dd986" />
+    <script src="script.js?v=8effea04" defer></script>
   </head>
   <body>
+    <p class="construction-banner">Under construction</p>
     <main class="page-shell">
       <header>
-        <p class="eyebrow">2025–2026 school year</p>
+        <p class="eyebrow" id="school-year"></p>
         <h1>Pennsylvania school immunization rates dashboard</h1>
         <button
           type="button"
@@ -32,127 +35,179 @@
         </button>
       </header>
 
-      <section class="filters" aria-labelledby="filters-title">
-        <h2 id="filters-title">Choose a county, school, and grade level</h2>
+      <div class="view-tabs" role="tablist" aria-label="Dashboard view">
+        <button type="button" role="tab" id="schools-tab" value="schools"
+          aria-controls="schools-panel" aria-selected="true">
+          School lookup
+        </button>
+        <button type="button" role="tab" id="map-tab" value="map"
+          aria-controls="map-panel" aria-selected="false" tabindex="-1">
+          County map
+        </button>
+      </div>
 
-        <div class="filter-grid">
-          <label>
-            <span>County</span>
-            <select id="county-select">
-              <option value="">Select a county</option>
-            </select>
-          </label>
+      <div id="schools-panel" role="tabpanel" aria-labelledby="schools-tab">
+        <section class="filters" aria-labelledby="filters-title">
+          <h2 id="filters-title">Choose a county, school, and grade level</h2>
 
-          <div>
-            <label id="school-label" for="school-select">School</label>
-            <div class="school-picker">
-              <input
-                id="school-select"
-                type="text"
-                role="combobox"
-                aria-autocomplete="list"
-                aria-expanded="false"
-                aria-controls="school-options"
-                placeholder="Select a county first"
-                autocomplete="off"
-                spellcheck="false"
-                disabled
-              />
-              <button id="clear-school" type="button" aria-label="Clear school" hidden>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-              <div class="school-popup" hidden>
-                <ul id="school-options" role="listbox" aria-labelledby="school-label"></ul>
-                <p id="no-schools" hidden>No matching schools found</p>
+          <div class="filter-grid">
+            <label>
+              <span>County</span>
+              <select id="county-select">
+                <option value="">Select a county</option>
+              </select>
+            </label>
+
+            <div>
+              <label id="school-label" for="school-select">School</label>
+              <div class="school-picker">
+                <input
+                  id="school-select"
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="school-options"
+                  placeholder="Select a county first"
+                  autocomplete="off"
+                  spellcheck="false"
+                  disabled
+                />
+                <button id="clear-school" type="button" aria-label="Clear school" hidden>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                <div class="school-popup" hidden>
+                  <ul id="school-options" role="listbox" aria-labelledby="school-label"></ul>
+                  <p id="no-schools" hidden>No matching schools found</p>
+                </div>
+                <span class="visually-hidden" role="status" id="school-count"></span>
               </div>
-              <span class="visually-hidden" role="status" id="school-count"></span>
             </div>
+
+            <label>
+              <span>Grade level</span>
+              <select id="grade-select" disabled>
+                <option value="">Select a school first</option>
+              </select>
+            </label>
           </div>
 
-          <label>
-            <span>Grade level</span>
-            <select id="grade-select" disabled>
-              <option value="">Select a school first</option>
-            </select>
-          </label>
-        </div>
-
-        <p id="status" class="status" role="status" aria-live="polite">
-          Loading data…
-        </p>
-      </section>
-
-      <section id="results" class="results" aria-live="polite" hidden>
-        <div class="results-heading">
-          <div>
-            <p id="result-location" class="eyebrow"></p>
-            <h2 id="result-title"></h2>
-          </div>
-          <div class="enrollment">
-            <span>Students enrolled</span>
-            <strong id="enrollment-value"></strong>
-          </div>
-        </div>
-
-        <div id="low-enrollment" hidden>
-          <h3>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round"
-              aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <path d="M12 11v5M12 7.5v.1" />
-            </svg>
-            Immunization statistics unavailable
-          </h3>
-          <p>
-            Immunization and exemption percentages are not displayed because
-            fewer than 20 students are enrolled in this grade level.
+          <p id="status" class="status" role="status" aria-live="polite">
+            Loading data…
           </p>
-        </div>
+        </section>
 
-        <div id="statistics">
-          <div class="stat-section">
-            <h3 id="coverage-title">Immunization coverage</h3>
-            <div class="table-scroll" role="region" aria-labelledby="coverage-title">
-              <table id="coverage-stats" class="stat-table" aria-labelledby="coverage-title"></table>
+        <section id="results" class="results" aria-live="polite" hidden>
+          <div class="results-heading">
+            <div>
+              <p id="result-location" class="eyebrow"></p>
+              <h2 id="result-title"></h2>
             </div>
-            <details class="vaccine-definitions">
-              <summary>Vaccine definitions</summary>
-              <dl>
-                <dt>DTaP</dt>
-                <dd>Diphtheria, Tetanus, acellular Pertussis (whooping cough)</dd>
-                <dt>MMR</dt>
-                <dd>Measles, Mumps, Rubella</dd>
-                <dt>Varicella</dt>
-                <dd>Chickenpox</dd>
-                <dt>Tdap</dt>
-                <dd>Tetanus, Diphtheria, acellular Pertussis (whooping cough)</dd>
-                <dt>MCV4</dt>
-                <dd>Meningococcal conjugate vaccine (MenACWY or MenABCWY)</dd>
-              </dl>
-            </details>
+            <div class="enrollment">
+              <span>Students enrolled</span>
+              <strong id="enrollment-value"></strong>
+            </div>
           </div>
 
-          <div class="stat-section">
-            <h3 id="status-title">Exemptions and enrollment status</h3>
-            <div class="table-scroll" role="region" aria-labelledby="status-title">
-              <table id="status-stats" class="stat-table" aria-labelledby="status-title"></table>
+          <div id="low-enrollment" hidden>
+            <h3>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 11v5M12 7.5v.1" />
+              </svg>
+              Immunization statistics unavailable
+            </h3>
+            <p>
+              Immunization and exemption percentages are not displayed because
+              fewer than 20 students are enrolled in this grade level.
+            </p>
+          </div>
+
+          <div id="statistics">
+            <div class="stat-section">
+              <h3 id="coverage-title">Immunization coverage</h3>
+              <div class="table-scroll" role="region" aria-labelledby="coverage-title">
+                <table id="coverage-stats" class="stat-table" aria-labelledby="coverage-title"></table>
+              </div>
+              <details class="vaccine-definitions">
+                <summary>Vaccine definitions</summary>
+                <dl>
+                  <dt>DTaP</dt>
+                  <dd>Diphtheria, Tetanus, acellular Pertussis (whooping cough)</dd>
+                  <dt>MMR</dt>
+                  <dd>Measles, Mumps, Rubella</dd>
+                  <dt>Varicella</dt>
+                  <dd>Chickenpox</dd>
+                  <dt>Tdap</dt>
+                  <dd>Tetanus, Diphtheria, acellular Pertussis (whooping cough)</dd>
+                  <dt>MCV4</dt>
+                  <dd>Meningococcal conjugate vaccine (MenACWY or MenABCWY)</dd>
+                </dl>
+              </details>
             </div>
+
+            <div class="stat-section">
+              <h3 id="status-title">Exemptions and enrollment status</h3>
+              <div class="table-scroll" role="region" aria-labelledby="status-title">
+                <table id="status-stats" class="stat-table" aria-labelledby="status-title"></table>
+              </div>
+            </div>
+
+            <p class="note">
+              &quot;N/A&quot; means the vaccine does not apply to the selected grade level.
+            </p>
           </div>
 
           <p class="note">
-            &quot;N/A&quot; means the vaccine does not apply to the selected grade level.
+            <strong>Source:</strong> School Immunization Law Report
           </p>
-        </div>
+        </section>
+      </div>
 
-        <p class="note">
-          <strong>Source:</strong> School Immunization Law Report
-        </p>
-      </section>
+      <div id="map-panel" role="tabpanel" aria-labelledby="map-tab" hidden>
+        <section class="filters map-filters" aria-labelledby="map-filters-title" hidden>
+          <h2 id="map-filters-title">Map filters</h2>
+          <div class="map-filter-grid">
+            <label>
+              <span>Grade level</span>
+              <select id="map-grade"></select>
+            </label>
+            <label>
+              <span>Measure</span>
+              <select id="map-measure"></select>
+            </label>
+          </div>
+        </section>
+
+        <section class="results" aria-labelledby="map-title">
+          <h2 id="map-title" aria-live="polite">Kindergarten MMR coverage</h2>
+          <div class="map-graphic">
+            <div id="county-map"></div>
+            <div id="county-tooltip" role="tooltip" hidden>
+              <strong id="tooltip-county"></strong>
+              <dl>
+                <dt id="tooltip-measure"></dt>
+                <dd id="tooltip-rate"></dd>
+                <dt>Pennsylvania</dt>
+                <dd id="tooltip-state"></dd>
+                <dt>Students enrolled</dt>
+                <dd id="tooltip-enrollment"></dd>
+              </dl>
+            </div>
+          </div>
+          <ul id="map-legend" aria-label="Percentage ranges"></ul>
+          <p class="note map-help" id="map-help" hidden>
+            Hover over or tap a county for details. Use the arrow keys to browse counties
+            alphabetically and Escape to dismiss.
+          </p>
+        </section>
+      </div>
     </main>
 
     <dialog id="notes" aria-labelledby="notes-title" closedby="any">

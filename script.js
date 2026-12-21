@@ -1,3 +1,7 @@
+const currentSchoolYear = "2025-2026";
+document.querySelector("#school-year").textContent =
+  `${currentSchoolYear.replace("-", "–")} school year`;
+
 const countySelect = document.querySelector("#county-select");
 const schoolInput = document.querySelector("#school-select");
 const clearSchool = document.querySelector("#clear-school");
@@ -9,6 +13,60 @@ const gradeSelect = document.querySelector("#grade-select");
 const statusMessage = document.querySelector("#status");
 const results = document.querySelector("#results");
 const notes = document.querySelector("#notes");
+const viewTabs = [...document.querySelectorAll('.view-tabs [role="tab"]')];
+
+async function loadCountyMap() {
+  const countyMap = document.querySelector("#county-map");
+  if (countyMap.hasChildNodes()) return;
+  countyMap.textContent = "Loading county map…";
+  try {
+    const [response, { setupCountyMap }] = await Promise.all([
+      fetch("pa-counties.svg?v=c358272e"),
+      import("./map.js?v=4de420a7"),
+      totalsReady,
+    ]);
+    if (!response.ok || !totals.length) throw new Error("Map data unavailable");
+    const xml = new DOMParser().parseFromString(await response.text(), "image/svg+xml");
+    const svg = xml.documentElement;
+    if (svg.localName !== "svg") throw new Error("Invalid county map");
+    setupCountyMap(svg);
+  } catch (error) {
+    console.error(error);
+    countyMap.textContent = "Unable to load the county map. Please refresh the page to try again.";
+  }
+}
+
+function showDashboardView() {
+  const view = location.hash.slice(1);
+  const active = viewTabs.find((tab) => tab.value === view) ?? viewTabs[0];
+  for (const tab of viewTabs) {
+    const selected = tab === active;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+  if (viewTabs.includes(document.activeElement)) active.focus();
+  if (active.value === "map") loadCountyMap();
+}
+
+viewTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => {
+    location.hash = tab.value;
+  });
+  tab.addEventListener("keydown", (event) => {
+    const last = viewTabs.length - 1;
+    let next;
+    if (event.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    else if (event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = last;
+    else return;
+    event.preventDefault();
+    viewTabs[next].click();
+  });
+});
+
+globalThis.addEventListener("hashchange", showDashboardView);
 
 document.querySelector("#show-notes").addEventListener("click", () => {
   notes.showModal();
@@ -24,6 +82,7 @@ document.querySelectorAll(".table-scroll").forEach((region) => {
   observer.observe(region.querySelector("table"));
 });
 
+const gradeOrder = ["Kindergarten", "7th Grade", "12th Grade"];
 const coverageFields = [
   ["DTaP_Percent", "DTaP"],
   ["Polio_Percent", "Polio"],
@@ -53,6 +112,7 @@ const percentFormatter = new Intl.NumberFormat("en-US", {
 });
 
 let records = [];
+let allTotals = [];
 let totals = [];
 let schools = [];
 let selectedSchool = "";
@@ -324,7 +384,6 @@ function chooseSchool(name) {
       record.School === selectedSchool,
   );
 
-  const gradeOrder = ["Kindergarten", "7th Grade", "12th Grade"];
   const availableGrades = new Set(schoolRecords.map((record) => record.Grade));
   const grades = gradeOrder.filter((grade) => availableGrades.has(grade));
 
@@ -397,7 +456,8 @@ async function loadData() {
 
 async function loadTotals() {
   try {
-    totals = await loadJson("totals.json");
+    allTotals = await loadJson("totals.json");
+    totals = allTotals.filter((row) => row.School_Year === currentSchoolYear);
   } catch (error) {
     console.warn("County and state totals unavailable.", error);
     return;
@@ -410,4 +470,5 @@ async function loadTotals() {
 }
 
 loadData();
-loadTotals();
+const totalsReady = loadTotals();
+showDashboardView();
