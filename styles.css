@@ -17,6 +17,16 @@ body {
   min-width: 320px;
 }
 
+.construction-banner {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  background: #ffcf53;
+  font-size: 1.125rem;
+  font-weight: 750;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
 .page-shell {
   container-type: inline-size;
   width: calc(100% - 2rem);
