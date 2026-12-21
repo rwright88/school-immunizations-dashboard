@@ -1,3 +1,7 @@
+const currentSchoolYear = "2025-2026";
+document.querySelector("#school-year").textContent =
+  `${currentSchoolYear.replace("-", "–")} school year`;
+
 const countySelect = document.querySelector("#county-select");
 const schoolInput = document.querySelector("#school-select");
 const clearSchool = document.querySelector("#clear-school");
@@ -108,6 +112,7 @@ const percentFormatter = new Intl.NumberFormat("en-US", {
 });
 
 let records = [];
+let allTotals = [];
 let totals = [];
 let schools = [];
 let selectedSchool = "";
@@ -451,7 +456,8 @@ async function loadData() {
 
 async function loadTotals() {
   try {
-    totals = await loadJson("totals.json");
+    allTotals = await loadJson("totals.json");
+    totals = allTotals.filter((row) => row.School_Year === currentSchoolYear);
   } catch (error) {
     console.warn("County and state totals unavailable.", error);
     return;
