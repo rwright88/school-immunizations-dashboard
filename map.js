@@ -219,6 +219,5 @@ export function setupCountyMap(svg) {
   updateMapMeasures();
   renderCountyMap();
   document.querySelector(".map-filters").hidden = false;
-  document.querySelector("#map-help").hidden = false;
   globalThis.addEventListener("hashchange", hideCountyTooltip);
 }
